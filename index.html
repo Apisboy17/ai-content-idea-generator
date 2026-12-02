@@ -1,0 +1,935 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>AI Content Idea Generator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #faf5ec;
+        --surface: #fffdf8;
+        --surface-2: #f3ecdd;
+        --ink: #1b1712;
+        --muted: #5d554a;
+        --accent: #e8442e;
+        --accent-dark: #c93320;
+        --marker: #ffc531;
+        --ok: #1e7d46;
+        --shadow: 5px 5px 0 var(--ink);
+        --shadow-sm: 3px 3px 0 var(--ink);
+        --radius: 14px;
+        --yt: #e62117;
+        --tt: #161823;
+        --ig: #c13584;
+        --fb: #1877f2;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171410;
+          --surface: #221d16;
+          --surface-2: #2b251b;
+          --ink: #f6f0e2;
+          --muted: #bdb29e;
+          --accent: #ff5a3c;
+          --accent-dark: #e8442e;
+          --marker: #ffc531;
+          --ok: #4cc97e;
+          --shadow: 5px 5px 0 #000;
+          --shadow-sm: 3px 3px 0 #000;
+          --tt: #e8e8ec;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1.2px, transparent 1.3px);
+        background-size: 22px 22px;
+        color: var(--ink);
+        font-family: "Archivo", system-ui, sans-serif;
+        font-size: 17px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 64px; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 18px 0 8px; }
+      .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+      .badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        font-size: 0.82rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+        background: var(--surface); border: 2px solid var(--ink); border-radius: 999px;
+        padding: 7px 13px; box-shadow: var(--shadow-sm);
+      }
+      .badge .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+      .badge.hot { background: var(--marker); color: #1b1712; }
+      h1 {
+        font-family: "Bricolage Grotesque", "Archivo", sans-serif;
+        font-weight: 800; font-size: clamp(2.1rem, 7.5vw, 3.6rem);
+        line-height: 1.04; letter-spacing: -0.01em; margin: 0 0 14px;
+      }
+      h1 .hl { background: var(--marker); color: #1b1712; padding: 0 10px; border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+      .hero p.lede { font-size: 1.13rem; color: var(--muted); max-width: 620px; margin: 0; }
+      .hero p.lede strong { color: var(--ink); }
+
+      /* ---------- Form panel ---------- */
+      .panel {
+        margin-top: 26px; background: var(--surface);
+        border: 2.5px solid var(--ink); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 22px 20px 24px;
+      }
+      .field-label {
+        display: block; font-family: "Bricolage Grotesque", sans-serif; font-weight: 700;
+        font-size: 1.02rem; margin: 0 0 9px;
+      }
+      .field-label .step {
+        display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+        background: var(--ink); color: var(--bg); font-size: 0.85rem; margin-right: 8px; vertical-align: 2px;
+      }
+      .topic-row { display: flex; gap: 10px; }
+      .topic-row input {
+        flex: 1; min-width: 0; font: inherit; font-size: 1.12rem; font-weight: 600;
+        padding: 13px 15px; border: 2.5px solid var(--ink); border-radius: 10px;
+        background: var(--bg); color: var(--ink);
+      }
+      .topic-row input::placeholder { color: var(--muted); font-weight: 500; }
+      .topic-row input:focus { outline: 3px solid var(--marker); outline-offset: 1px; }
+      .dice-btn {
+        flex: none; width: 54px; min-height: 54px; border: 2.5px solid var(--ink); border-radius: 10px;
+        background: var(--marker); color: #1b1712; cursor: pointer; box-shadow: var(--shadow-sm);
+        display: grid; place-items: center;
+      }
+      .dice-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+      .dice-btn svg { width: 27px; height: 27px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+      .chips span { font-size: 0.88rem; color: var(--muted); font-weight: 600; align-self: center; }
+      .chip {
+        font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer;
+        background: var(--surface-2); color: var(--ink);
+        border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; min-height: 40px;
+      }
+      .chip:active { background: var(--marker); color: #1b1712; }
+
+      .grid-2 { display: grid; gap: 22px; margin-top: 24px; }
+      @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+      .platforms { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .platform-btn {
+        font: inherit; cursor: pointer; text-align: left;
+        display: flex; align-items: center; gap: 11px;
+        border: 2.5px solid var(--ink); border-radius: 12px;
+        background: var(--bg); color: var(--ink);
+        padding: 11px 13px; min-height: 58px;
+      }
+      .platform-btn .p-ico {
+        flex: none; width: 38px; height: 38px; border-radius: 9px;
+        display: grid; place-items: center; color: #fff;
+      }
+      .platform-btn .p-ico svg { width: 21px; height: 21px; }
+      .platform-btn .p-name { font-weight: 700; font-size: 1rem; line-height: 1.15; }
+      .platform-btn .p-sub { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+      .platform-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); box-shadow: var(--shadow-sm); }
+      .platform-btn[aria-pressed="true"] .p-sub { color: var(--bg); opacity: 0.75; }
+      .p-yt { background: var(--yt); } .p-tt { background: var(--tt); color: #fff; }
+      .p-ig { background: var(--ig); } .p-fb { background: var(--fb); }
+      @media (prefers-color-scheme: dark) { .p-tt { background: #000; border: 1.5px solid #444; } }
+
+      select {
+        font: inherit; font-weight: 600; width: 100%;
+        padding: 12px 13px; min-height: 54px;
+        border: 2.5px solid var(--ink); border-radius: 10px;
+        background: var(--bg); color: var(--ink);
+      }
+      select:focus { outline: 3px solid var(--marker); outline-offset: 1px; }
+
+      .generate-btn {
+        margin-top: 26px; width: 100%; font: inherit; cursor: pointer;
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800; font-size: 1.28rem;
+        background: var(--accent); color: #fff; border: 2.5px solid var(--ink); border-radius: 12px;
+        padding: 16px 20px; min-height: 62px; box-shadow: var(--shadow);
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+      }
+      .generate-btn:hover { background: var(--accent-dark); }
+      .generate-btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+      .generate-btn:disabled { opacity: 0.65; cursor: wait; }
+      .generate-btn svg { width: 24px; height: 24px; flex: none; }
+      .form-error {
+        display: none; margin-top: 14px; font-weight: 700; color: var(--accent-dark);
+        background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+        border: 2px solid var(--accent); border-radius: 10px; padding: 11px 14px;
+      }
+      .form-error.show { display: block; }
+      @media (prefers-color-scheme: dark) { .form-error { color: #ffb4a3; } }
+
+      /* ---------- Results ---------- */
+      .results-head { display: none; margin-top: 44px; }
+      .results-head.show { display: block; }
+      .results-head h2 {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+        font-size: clamp(1.5rem, 5vw, 2.1rem); margin: 0 0 4px; line-height: 1.15;
+      }
+      .results-head p { color: var(--muted); margin: 0 0 16px; font-size: 1.02rem; }
+      .results-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+      .btn {
+        font: inherit; font-weight: 700; font-size: 0.98rem; cursor: pointer;
+        border: 2.5px solid var(--ink); border-radius: 10px; padding: 11px 17px; min-height: 48px;
+        background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm);
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+      .btn.primary { background: var(--marker); color: #1b1712; }
+      .btn svg { width: 18px; height: 18px; flex: none; }
+
+      .cards { display: grid; gap: 20px; }
+      @media (min-width: 820px) { .cards { grid-template-columns: 1fr 1fr; } }
+      .card {
+        background: var(--surface); border: 2.5px solid var(--ink); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px; display: flex; flex-direction: column; gap: 13px;
+      }
+      .card-top { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+      .tag {
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+        border: 2px solid var(--ink); border-radius: 999px; padding: 4px 11px;
+        background: var(--surface-2); color: var(--ink);
+      }
+      .tag.plat { color: #fff; border-color: var(--ink); }
+      .tag.plat.yt { background: var(--yt); } .tag.plat.tt { background: var(--tt); }
+      .tag.plat.ig { background: var(--ig); } .tag.plat.fb { background: var(--fb); }
+      @media (prefers-color-scheme: dark) { .tag.plat.tt { background: #000; } }
+      .card h3 {
+        font-family: "Bricolage Grotesque", sans-serif; font-weight: 800;
+        font-size: 1.42rem; line-height: 1.22; margin: 0;
+      }
+      .alt-titles { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+      .alt-titles li { font-size: 0.95rem; color: var(--muted); font-weight: 600; padding-left: 18px; position: relative; }
+      .alt-titles li::before { content: "›"; position: absolute; left: 2px; font-weight: 800; color: var(--accent); }
+      .sec-label {
+        font-size: 0.78rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+        color: var(--muted); margin: 0 0 5px;
+      }
+      .card p.body { margin: 0; font-size: 1rem; }
+      .hook-box {
+        background: var(--marker); color: #1b1712; border: 2.5px solid var(--ink); border-radius: 10px;
+        padding: 13px 15px;
+      }
+      .hook-box .sec-label { color: #6b5510; }
+      .hook-box p { margin: 0; font-weight: 700; font-size: 1.05rem; line-height: 1.4; }
+      .flow { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; counter-reset: step; }
+      .flow li { display: flex; gap: 10px; font-size: 0.98rem; align-items: flex-start; }
+      .flow li .n {
+        flex: none; width: 24px; height: 24px; border-radius: 50%; margin-top: 1px;
+        background: var(--ink); color: var(--bg); font-size: 0.8rem; font-weight: 800;
+        display: grid; place-items: center;
+      }
+      .caption-box {
+        background: var(--surface-2); border: 2px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+        border-radius: 10px; padding: 13px 15px;
+      }
+      .caption-box p { margin: 0; font-size: 0.97rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .caption-box .tags-line { color: var(--fb); font-weight: 600; }
+      @media (prefers-color-scheme: dark) { .caption-box .tags-line { color: #7db4ff; } }
+      .card-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: auto; padding-top: 4px; }
+      .mini-btn {
+        font: inherit; font-weight: 700; font-size: 0.92rem; cursor: pointer;
+        border: 2px solid var(--ink); border-radius: 9px; padding: 9px 14px; min-height: 44px;
+        background: var(--bg); color: var(--ink);
+        display: inline-flex; align-items: center; gap: 7px;
+      }
+      .mini-btn svg { width: 16px; height: 16px; flex: none; }
+      .mini-btn.main { background: var(--ink); color: var(--bg); }
+      .mini-btn:active { transform: translate(1px, 1px); }
+      .mini-btn.copied { background: var(--ok); border-color: var(--ink); color: #fff; }
+
+      /* ---------- Loading skeletons ---------- */
+      .skeleton {
+        background: var(--surface); border: 2.5px solid var(--ink); border-radius: var(--radius);
+        box-shadow: var(--shadow); padding: 20px; display: grid; gap: 12px;
+      }
+      .sk-line { height: 16px; border-radius: 6px; background: var(--surface-2); overflow: hidden; position: relative; }
+      .sk-line::after {
+        content: ""; position: absolute; inset: 0;
+        background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--ink) 13%, transparent), transparent);
+        animation: shimmer 1.1s infinite;
+      }
+      .sk-line.w40 { width: 40%; } .sk-line.w70 { width: 70%; } .sk-line.w90 { width: 90%; }
+      .sk-line.tall { height: 30px; }
+      @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+      .loading-note { text-align: center; font-weight: 700; color: var(--muted); margin: 18px 0 4px; font-size: 1.05rem; }
+      @media (prefers-reduced-motion: reduce) {
+        .sk-line::after { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- Toast ---------- */
+      .toast {
+        position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
+        transform: translate(-50%, 90px); z-index: 50;
+        background: var(--ink); color: var(--bg); font-weight: 700; font-size: 1rem;
+        padding: 13px 22px; border-radius: 999px; border: 2px solid var(--bg);
+        box-shadow: 0 8px 28px rgba(0,0,0,0.3); transition: transform 0.25s ease;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { transform: translate(-50%, 0); }
+
+      footer { margin-top: 56px; border-top: 2px solid var(--ink); padding-top: 18px; color: var(--muted); font-size: 0.95rem; }
+      footer strong { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hero">
+        <div class="hero-badges">
+          <span class="badge"><span class="dot"></span> SLAY HACKS 2026</span>
+          <span class="badge hot" id="countdownBadge">Deadline 7 Des 2026</span>
+        </div>
+        <h1>Ketik topik, <span class="hl">langsung jadi</span> ide konten.</h1>
+        <p class="lede">Buat kreator <strong>YouTube, TikTok, Instagram, dan Facebook</strong> yang lagi buntu ide. Tulis topikmu, pilih platformnya — kamu dapat <strong>ide video, judul yang menarik, hook 3 detik pertama, dan caption lengkap dengan hashtag</strong>, siap disalin dan dipakai.</p>
+      </header>
+
+      <section class="panel" aria-label="Form generator ide konten">
+        <div>
+          <label class="field-label" for="topicInput"><span class="step">1</span>Topik kontenmu apa?</label>
+          <div class="topic-row">
+            <input id="topicInput" type="text" maxlength="60" placeholder="Contoh: kucing oranye, masak hemat, tips foto HP…" autocomplete="off" />
+            <button class="dice-btn" id="diceBtn" type="button" aria-label="Pilih topik acak" title="Topik acak">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.8" cy="15.8" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.8" cy="8.2" r="1.3" fill="currentColor" stroke="none"/><circle cx="8.2" cy="15.8" r="1.3" fill="currentColor" stroke="none"/></svg>
+            </button>
+          </div>
+          <div class="chips" id="topicChips">
+            <span>Butuh inspirasi?</span>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <span class="field-label" id="platformLabel"><span class="step">2</span>Posting di mana?</span>
+            <div class="platforms" role="group" aria-labelledby="platformLabel">
+              <button type="button" class="platform-btn" data-platform="youtube" aria-pressed="true">
+                <span class="p-ico p-yt"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.76-1.77C18.28 5 12 5 12 5s-6.28 0-7.84.43A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.76 1.77C5.72 19 12 19 12 19s6.28 0 7.84-.43a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8ZM10 15.2V8.8L15.5 12Z"/></svg></span>
+                <span><span class="p-name">YouTube</span><br /><span class="p-sub">Video &amp; Shorts</span></span>
+              </button>
+              <button type="button" class="platform-btn" data-platform="tiktok" aria-pressed="false">
+                <span class="p-ico p-tt"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.1 1.8 3.6 4 3.9v3c-1.6 0-3-.5-4-1.3v6.6a5.75 5.75 0 1 1-5.75-5.75c.3 0 .6 0 .9.1v3.1a2.7 2.7 0 1 0 1.85 2.55V3h3Z"/></svg></span>
+                <span><span class="p-name">TikTok</span><br /><span class="p-sub">Video pendek &amp; FYP</span></span>
+              </button>
+              <button type="button" class="platform-btn" data-platform="instagram" aria-pressed="false">
+                <span class="p-ico p-ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2" fill="currentColor" stroke="none"/></svg></span>
+                <span><span class="p-name">Instagram</span><br /><span class="p-sub">Reels &amp; Carousel</span></span>
+              </button>
+              <button type="button" class="platform-btn" data-platform="facebook" aria-pressed="false">
+                <span class="p-ico p-fb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8.5V6.8c0-.8.2-1.3 1.4-1.3H17V2.5h-2.6C11.7 2.5 11 4.4 11 6.5v2H8.5V12H11v9.5h3V12h2.7l.4-3.5H14Z"/></svg></span>
+                <span><span class="p-name">Facebook</span><br /><span class="p-sub">Reels &amp; Video</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label" for="styleSelect"><span class="step">3</span>Gaya kontennya?</label>
+            <select id="styleSelect">
+              <option value="campuran" selected>Campuran — semua gaya</option>
+              <option value="edukasi">Edukasi — ngajarin sesuatu</option>
+              <option value="komedi">Komedi — bikin ngakak</option>
+              <option value="tutorial">Tutorial — langkah demi langkah</option>
+              <option value="review">Review — ulasan jujur</option>
+              <option value="cerita">Storytelling — ada ceritanya</option>
+              <option value="challenge">Challenge — tantangan seru</option>
+              <option value="motivasi">Motivasi — bikin semangat</option>
+            </select>
+            <label class="field-label" for="countSelect" style="margin-top:18px;">Mau berapa ide?</label>
+            <select id="countSelect">
+              <option value="4">4 ide</option>
+              <option value="6" selected>6 ide</option>
+              <option value="8">8 ide</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="generate-btn" id="generateBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l1.9 5.6L19.5 9l-5.6 1.9L12 16.5l-1.9-5.6L4.5 9l5.6-1.4L12 2Zm7 11 1 2.7 2.7 1-2.7 1-1 2.7-1-2.7-2.7-1 2.7-1 1-2.7ZM5 15l.8 2.2L8 18l-2.2.8L5 21l-.8-2.2L2 18l2.2-.8L5 15Z"/></svg>
+          <span id="generateBtnText">Buatkan Ide Konten</span>
+        </button>
+        <p class="form-error" id="formError" role="alert">Tulis dulu topiknya ya — misalnya "kucing oranye" atau "masak hemat anak kos".</p>
+      </section>
+
+      <section class="results-head" id="resultsHead">
+        <h2 id="resultsTitle">Ide untukmu</h2>
+        <p id="resultsSub"></p>
+        <div class="results-actions">
+          <button class="btn primary" id="regenBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+            Acak Ulang Ide
+          </button>
+          <button class="btn" id="downloadBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+            Unduh Semua Ide (.txt)
+          </button>
+          <button class="btn" id="copyAllBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Salin Semua Ide
+          </button>
+        </div>
+      </section>
+
+      <div id="resultsArea" aria-live="polite"></div>
+
+      <footer>
+        <p><strong>AI Content Idea Generator</strong> — dibuat untuk <strong>SLAY HACKS 2026</strong> di Devpost (deadline 7 Desember 2026). Ketik topik apa pun: hewan, masakan, game, tutorial, sampai cerita animasi — idenya menyesuaikan platform yang kamu pilih.</p>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+"use strict";
+
+/* ================= Data platform ================= */
+var PLATFORMS = {
+  youtube: {
+    name: "YouTube", cls: "yt",
+    formats: [
+      { label: "Shorts", dur: "30–60 detik" },
+      { label: "Shorts", dur: "45 detik" },
+      { label: "Video Panjang", dur: "8–12 menit" },
+      { label: "Video Panjang", dur: "5–8 menit" }
+    ],
+    tags: ["#Shorts", "#YouTube", "#Viral"],
+    times: "Jam tayang emas: 18.00–20.00 WIB",
+    cta: "Jangan lupa subscribe biar nggak ketinggalan video berikutnya!"
+  },
+  tiktok: {
+    name: "TikTok", cls: "tt",
+    formats: [
+      { label: "Video TikTok", dur: "21–34 detik" },
+      { label: "Video TikTok", dur: "15–30 detik" },
+      { label: "Video TikTok", dur: "45–60 detik" }
+    ],
+    tags: ["#fyp", "#foryou", "#viral", "#fypindonesia"],
+    times: "Jam tayang emas: 12.00 & 19.00 WIB",
+    cta: "Follow buat part selanjutnya, jangan sampai ketinggalan!"
+  },
+  instagram: {
+    name: "Instagram", cls: "ig",
+    formats: [
+      { label: "Reels", dur: "30–90 detik" },
+      { label: "Reels", dur: "15–30 detik" },
+      { label: "Carousel", dur: "5–7 slide" }
+    ],
+    tags: ["#reels", "#reelsindonesia", "#explore"],
+    times: "Jam tayang emas: 11.00–13.00 & 19.00 WIB",
+    cta: "Save postingan ini biar gampang dicari lagi, dan share ke temanmu!"
+  },
+  facebook: {
+    name: "Facebook", cls: "fb",
+    formats: [
+      { label: "Reels FB", dur: "30–90 detik" },
+      { label: "Reels FB", dur: "60 detik" },
+      { label: "Video FB", dur: "1–3 menit" }
+    ],
+    tags: ["#FBPro", "#reelsfb", "#fyp"],
+    times: "Jam tayang emas: 13.00–16.00 WIB",
+    cta: "Bagikan ke temanmu yang butuh ini, dan ikuti halaman ini buat video berikutnya!"
+  }
+};
+
+var STYLE_TAGS = {
+  campuran: ["#kontenkreator", "#idekonten", "#kreatorindonesia"],
+  edukasi: ["#edukasi", "#belajar", "#tahukahkamu", "#faktaunik"],
+  komedi: ["#komedi", "#lucu", "#ngakak", "#hiburan"],
+  tutorial: ["#tutorial", "#tipsandtricks", "#caranya", "#diy"],
+  review: ["#review", "#reviewjujur", "#rekomendasi"],
+  cerita: ["#cerita", "#storytime", "#kisah"],
+  challenge: ["#challenge", "#tantangan", "#cobain"],
+  motivasi: ["#motivasi", "#semangat", "#inspirasi", "#mindset"]
+};
+
+var TOPIC_IDEAS = [
+  "kucing oranye", "masak hemat anak kos", "tips foto pakai HP", "belajar gitar dari nol",
+  "skincare untuk pemula", "game mobile seru", "tanaman hias di rumah", "hidup minimalis",
+  "resep mie instan naik level", "olahraga di rumah tanpa alat", "fakta unik hewan",
+  "belajar bahasa Inggris", "ide jualan modal kecil", "perawatan motor sendiri",
+  "cerita rakyat Indonesia", "tips hemat belanja bulanan"
+];
+
+/* ================= Sudut pandang ide (angle) =================
+   {t} = topik apa adanya, {T} = topik dengan huruf awal kapital. */
+var ANGLES = [
+  {
+    styles: ["edukasi", "campuran"],
+    titles: ["5 Fakta {T} yang Jarang Orang Tahu!", "{T}: 5 Hal yang Nggak Pernah Diajarkan ke Kamu", "Kamu Sudah Tahu Ini Soal {T}? Nomor 3 Bikin Kaget!"],
+    concept: "Kumpulkan 5 fakta paling mengejutkan tentang {t}, urutkan dari yang paling ringan sampai yang paling bikin melongo di akhir. Setiap fakta diberi contoh visual yang jelas supaya penonton betah sampai habis.",
+    hooks: ["Berhenti scroll! 90% orang belum tahu fakta nomor 3 soal {t}…", "Kamu kira sudah paham {t}? Fakta terakhir ini bakal mengubah pikiranmu."],
+    flow: ["Buka dengan fakta paling aneh sebagai pemancing", "Sampaikan fakta 1–4, satu fakta setiap beberapa detik", "Tutup dengan fakta paling mengejutkan + ajak komentar fakta mana yang baru mereka tahu"]
+  },
+  {
+    styles: ["tutorial", "campuran"],
+    titles: ["Tutorial {T} Paling Gampang — Anti Ribet!", "Belajar {T} dari Nol, Langsung Bisa!", "Cara {T} untuk Pemula (Dijamin Nggak Bingung)"],
+    concept: "Pecah {t} menjadi langkah-langkah super sederhana yang bisa langsung dipraktikkan penonton hari ini juga. Tunjukkan hasil akhirnya di awal video, baru mundur ke langkah pertama.",
+    hooks: ["Jangan mulai {t} sebelum nonton ini — 30 detik saja!", "Cara paling gampang belajar {t}, tanpa ribet, tanpa alat mahal."],
+    flow: ["Tunjukkan hasil akhir dulu supaya penonton penasaran", "Jalankan langkah 1–3 dengan tempo cepat dan teks besar di layar", "Tutup dengan hasil akhir + tantang penonton mencoba hari ini"]
+  },
+  {
+    styles: ["edukasi", "campuran"],
+    titles: ["Kesalahan {T} yang Bikin Kamu Gagal Terus", "Stop! 4 Kesalahan Fatal Soal {T}", "Kenapa {T}-mu Selalu Gagal? Ini Sebabnya"],
+    concept: "Bedah kesalahan-kesalahan paling umum yang dilakukan pemula soal {t}. Formatnya: tunjukkan cara yang salah, jeda, lalu tunjukkan cara yang benar — kontrasnya bikin penonton merasa 'oh, pantesan!'.",
+    hooks: ["Kalau {t}-mu selalu gagal, kemungkinan besar kamu melakukan kesalahan ini…", "Stop lakukan ini kalau kamu serius soal {t}!"],
+    flow: ["Tampilkan kesalahan paling umum dengan gaya lebay supaya relatable", "Jelaskan kenapa cara itu salah, singkat dan jelas", "Tunjukkan cara benarnya dan perbedaan hasilnya"]
+  },
+  {
+    styles: ["challenge", "campuran"],
+    titles: ["Aku Coba {T} Selama 7 Hari — Ini Hasilnya!", "Challenge {T} 7 Hari: Hari Terakhir Bikin Kaget", "7 Hari {T} Nonstop, Badanku Pikiranku Berubah?"],
+    concept: "Dokumentasikan perjalanan mencoba {t} selama 7 hari: hari pertama yang berantakan, titik terberat di tengah, dan hasil akhirnya. Format diary harian seperti ini bikin penonton menunggu kelanjutannya.",
+    hooks: ["Aku menantang diriku sendiri: {t} selama 7 hari penuh. Hari ke-5 hampir menyerah…", "7 hari {t}. Kedengarannya gampang — ternyata tidak."],
+    flow: ["Hari 1: tunjukkan kondisi awal dan ekspektasi", "Hari 3–5: tunjukkan momen terberat dan hampir menyerah", "Hari 7: ungkap hasil akhir dan pelajaran terbesarnya"]
+  },
+  {
+    styles: ["cerita", "campuran"],
+    titles: ["Kisah di Balik {T} yang Nggak Banyak Orang Tahu", "Cerita {T}: Awalnya Diremehkan, Akhirnya…", "POV: Kamu Hidup di Dunia {T}"],
+    concept: "Ceritakan {t} sebagai sebuah kisah dengan tokoh, konflik, dan kejutan di akhir — bukan sekadar penjelasan. Gaya bercerita seperti didongengkan bikin penonton menonton sampai detik terakhir.",
+    hooks: ["Dulu, {t} dianggap sepele. Sampai suatu hari terjadi sesuatu…", "Dengarkan cerita ini sampai habis — akhir kisah {t} ini nggak akan kamu tebak."],
+    flow: ["Mulai di tengah konflik, jangan dari awal yang datar", "Bangun ketegangan: masalah makin besar, penonton makin penasaran", "Akhiri dengan twist atau cliffhanger yang mengundang part 2"]
+  },
+  {
+    styles: ["review", "campuran"],
+    titles: ["{T} Versi Hemat vs Versi Sultan — Bedanya Jauh?", "Review Jujur {T}: Worth It atau Zonk?", "Nyobain {T} yang Lagi Viral, Ternyata…"],
+    concept: "Bandingkan dua sisi {t}: versi paling murah melawan versi paling mahal (atau versi viral melawan versi biasa). Penonton suka perbandingan karena jawabannya selalu di luar dugaan.",
+    hooks: ["Yang murah malah menang? Aku bandingkan {t} versi hemat vs sultan!", "Semua orang ngomongin {t} ini. Aku tes sendiri — jujur ya…"],
+    flow: ["Perkenalkan dua versi yang akan dibandingkan", "Uji satu per satu dengan kriteria yang sama", "Umumkan pemenangnya + rekomendasi buat penonton"]
+  },
+  {
+    styles: ["komedi", "campuran"],
+    titles: ["Ekspektasi vs Realita: {T}", "Tipe-Tipe Orang Kalau Lagi {T}", "{T} tapi Versi Ngaco — Jangan Ditiru!"],
+    concept: "Ambil momen-momen paling relatable dari dunia {t} dan lebaykan jadi komedi: ekspektasi yang indah melawan realita yang berantakan. Satu lelucon per adegan, tempo cepat, ekspresi wajah adalah kuncinya.",
+    hooks: ["Ekspektasi: jago {t}. Realita: tonton sendiri…", "Tag temanmu yang persis kayak gini kalau lagi {t}!"],
+    flow: ["Adegan ekspektasi: semua berjalan sempurna dan estetik", "Potong mendadak ke realita yang kacau", "Tutup dengan adegan paling absurd + ajak penonton tag temannya"]
+  },
+  {
+    styles: ["motivasi", "campuran"],
+    titles: ["Dari Nol Sampai Bisa: Perjalanan {T}-ku", "Kalau Kamu Mau Menyerah Soal {T}, Tonton Ini", "Tidak Ada Kata Terlambat untuk Mulai {T}"],
+    concept: "Ceritakan titik terendah dan proses bangkit dalam menekuni {t} — kegagalan, ejekan, sampai momen pertama kali berhasil. Cerita perjuangan yang jujur jauh lebih menyentuh daripada sekadar kata-kata motivasi.",
+    hooks: ["Dulu aku diejek gara-gara {t}. Sekarang? Tonton sampai akhir.", "Semua orang mulai dari nol. Ini buktinya dari perjalanan {t}-ku."],
+    flow: ["Tunjukkan momen terendah: gagal, diejek, ingin menyerah", "Tunjukkan proses kecil yang dilakukan setiap hari", "Tutup dengan hasil hari ini + satu kalimat penyemangat yang spesifik"]
+  },
+  {
+    styles: ["edukasi", "tutorial"],
+    titles: ["{T} dalam 60 Detik!", "Penjelasan {T} Tercepat yang Pernah Ada", "Paham {T} Kurang dari 1 Menit"],
+    concept: "Tantangan kecepatan: jelaskan inti {t} sepadat mungkin dalam waktu di bawah satu menit. Pakai timer di layar, teks besar per poin, dan potong semua basa-basi.",
+    hooks: ["60 detik. Kamu bakal paham {t}. Timer mulai sekarang!", "Nggak ada waktu? Ini {t} versi kilat — langsung ke intinya."],
+    flow: ["Mulai timer di layar dan langsung poin pertama", "Satu poin = satu kalimat = satu visual", "Berhenti tepat waktu dan tantang penonton share ke yang membutuhkan"]
+  },
+  {
+    styles: ["edukasi", "campuran"],
+    titles: ["Mitos atau Fakta: {T}?", "3 Mitos {T} yang Masih Dipercaya Banyak Orang", "Selama Ini Kamu Salah Soal {T}!"],
+    concept: "Ambil 3 kepercayaan populer tentang {t}, lalu bongkar satu per satu: mana mitos, mana fakta. Format tebak-tebakan ini membuat penonton ikut menebak di kolom komentar.",
+    hooks: ["Mitos atau fakta soal {t}? Kamu pasti salah tebak minimal satu!", "Hal yang kamu percaya soal {t} ini ternyata mitos. Buktinya…"],
+    flow: ["Lempar pernyataan pertama, beri jeda untuk menebak", "Ungkap jawaban + bukti singkatnya", "Tutup dengan mitos paling dipercaya orang dan ajak debat sehat di komentar"]
+  },
+  {
+    styles: ["tutorial", "review"],
+    titles: ["Rahasia {T} yang Nggak Pernah Dibocorin Pemula", "Yang Orang Sembunyikan Soal {T}", "Trik {T} Level Pro yang Jarang Diketahui"],
+    concept: "Bongkar trik-trik 'orang dalam' soal {t} yang biasanya hanya diketahui setelah bertahun-tahun pengalaman. Setiap trik harus bisa langsung dipraktikkan, bukan teori.",
+    hooks: ["Para pro {t} nggak mau kamu tahu trik ini…", "Bertahun-tahun menekuni {t}, ini yang aku pelajari dan jarang dibagikan."],
+    flow: ["Buka dengan trik paling berdampak sebagai bukti", "Trik 2 dan 3 dengan contoh langsung", "Tutup: rangkum ketiganya dan ajak save video ini"]
+  },
+  {
+    styles: ["komedi", "challenge"],
+    titles: ["Nyobain {T} Pakai Cara Paling Aneh", "Sehari Jadi Pemula {T} Lagi — Kacau!", "{T} tapi Dilarang Pakai Cara Biasa"],
+    concept: "Buat aturan aneh untuk {t} — misalnya tanpa alat utama, dengan mata tertutup, atau serba terbalik. Pembatasan yang absurd menciptakan momen-momen tak terduga yang sangat bisa dibagikan.",
+    hooks: ["Hari ini aku {t}… tapi dengan satu aturan gila.", "Apa jadinya kalau {t} dilakukan dengan cara paling aneh? Kacau, sih."],
+    flow: ["Jelaskan aturan anehnya dalam 3 detik pertama", "Tunjukkan kegagalan-kegagalan lucunya berurutan", "Tutup dengan percobaan terakhir: berhasil atau makin kacau?"]
+  },
+  {
+    styles: ["cerita", "edukasi"],
+    titles: ["Kenapa {T} Bisa Sepenting Ini? Sejarah Singkatnya", "Asal-Usul {T} yang Bikin Melongo", "Perjalanan {T}: Dari Dulu Sampai Sekarang"],
+    concept: "Telusuri asal-usul {t} dengan gaya cerita: mulai dari masa lalu yang mengejutkan, perubahan besar di tengah, sampai bentuknya hari ini. Penonton suka merasa 'pantas saja' di akhir cerita.",
+    hooks: ["Kamu tahu nggak, {t} dulu bentuknya sama sekali berbeda…", "Sejarah {t} ini lebih seru dari yang kamu kira. Mulai dari sini…"],
+    flow: ["Mulai dari fakta masa lalu paling mengejutkan", "Satu perubahan besar yang mengubah segalanya", "Sambungkan ke {t} versi hari ini yang penonton kenal"]
+  },
+  {
+    styles: ["review", "tutorial"],
+    titles: ["3 Tanda Kamu Sudah Jago {T}", "Checklist: Seberapa Jago Kamu di {T}?", "Pemula vs Pro di {T} — Kamu yang Mana?"],
+    concept: "Susun daftar tanda/ciri dari level pemula sampai pro di {t}, dan biarkan penonton menilai level mereka sendiri. Format checklist seperti ini memancing komentar 'aku baru level 2!' yang menaikkan engagement.",
+    hooks: ["Ada 3 tanda kamu sudah jago {t}. Kamu punya berapa?", "Jujur ya — kamu level pemula atau pro di {t}? Cek tandanya."],
+    flow: ["Tanda level pemula yang paling relatable", "Tanda level menengah: mulai terasa bedanya", "Tanda level pro + ajak penonton tulis level mereka di komentar"]
+  }
+];
+
+var TITLE_BANK = [
+  "Rahasia {T} yang Jarang Dibocorin",
+  "{T} untuk Pemula: Mulai dari Sini Dulu!",
+  "Jangan Salah Lagi Soal {T}",
+  "Semua Orang Harus Tahu Ini Tentang {T}",
+  "{T} Tapi Dijelaskan dengan Cara Paling Simpel",
+  "Yang Terjadi Kalau Kamu Seriusin {T}",
+  "Panduan {T} Sekali Tonton Langsung Paham",
+  "Level Up {T}-mu dengan Cara Ini"
+];
+
+var CAPTIONS = [
+  "Lagi mendalami {t} dan nemu hal-hal yang selama ini nggak pernah dibahas orang. Yang paling bikin kaget ada di bagian akhir video!\n\nKamu sendiri paling penasaran sama bagian yang mana? Ceritain di komentar ya!",
+  "Konten {t} kali ini beda — aku bongkar yang jarang orang mau bagikan.\n\nSimpan video ini buat ditonton lagi nanti. {cta}",
+  "Siapa di sini yang juga lagi suka {t}? Kita belajar bareng-bareng, mulai dari yang paling dasar sampai trik yang jarang diketahui.\n\n{cta}",
+  "POV: kamu baru sadar selama ini salah soal {t}.\n\nTonton sampai habis sebelum keburu nyesel. Tag temanmu yang wajib tahu ini juga!",
+  "Seri {t} dimulai! Ini baru permulaan — bagian paling serunya masih akan datang.\n\n{cta}"
+];
+
+/* ================= Utilitas ================= */
+function $(id) { return document.getElementById(id); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function fill(str, topic) {
+  return str.split("{T}").join(cap(topic)).split("{t}").join(topic).split("{t2}").join("");
+}
+function topicHashtags(topic) {
+  var words = topic.replace(/[^a-zA-Z0-9\s]/g, "").split(/\s+/).filter(function (w) { return w.length > 0; });
+  var tags = [];
+  if (words.length > 1) tags.push("#" + words.map(cap).join(""));
+  words.forEach(function (w) { if (w.length >= 4) tags.push("#" + cap(w)); });
+  return tags.slice(0, 3);
+}
+function showToast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+}
+function copyText(text, btn) {
+  function done() {
+    showToast("Tersalin! Tinggal tempel di platform tujuan.");
+    if (btn) {
+      var old = btn.innerHTML;
+      btn.classList.add("copied");
+      btn.innerHTML = "&#10003; Tersalin";
+      setTimeout(function () { btn.classList.remove("copied"); btn.innerHTML = old; }, 1800);
+    }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* abaikan */ }
+  document.body.removeChild(ta);
+}
+
+/* ================= State ================= */
+var state = { platform: "youtube", results: [], topic: "", style: "campuran" };
+
+/* ================= Generator ================= */
+function generateIdeas() {
+  var topic = state.topic;
+  var plat = PLATFORMS[state.platform];
+  var count = parseInt($("countSelect").value, 10);
+
+  var pool = ANGLES.filter(function (a) {
+    return state.style === "campuran" || a.styles.indexOf(state.style) !== -1 || a.styles.indexOf("campuran") !== -1;
+  });
+  if (state.style !== "campuran") {
+    var styled = ANGLES.filter(function (a) { return a.styles.indexOf(state.style) !== -1; });
+    pool = styled.concat(shuffle(pool.filter(function (a) { return styled.indexOf(a) === -1; })));
+  }
+  var chosen = shuffle(pool).slice(0, count);
+  var altPool = shuffle(TITLE_BANK.slice());
+
+  return chosen.map(function (angle, i) {
+    var format = pick(plat.formats);
+    var title = fill(pick(angle.titles), topic);
+    var alts = [];
+    var guard = 0;
+    while (alts.length < 2 && guard < 12) {
+      guard++;
+      var cand = fill(altPool[(i * 2 + guard) % altPool.length], topic);
+      if (cand !== title && alts.indexOf(cand) === -1) alts.push(cand);
+    }
+    var captionTpl = pick(CAPTIONS);
+    var caption = captionTpl
+      .split("{cta}").join(plat.cta)
+      .split("{t2}").join("")
+      .split("{t}").join(topic)
+      .split("{T}").join(cap(topic));
+    var tags = [];
+    topicHashtags(topic).concat(STYLE_TAGS[state.style] || [], plat.tags, ["#kontenviral"])
+      .forEach(function (tg) { if (tags.indexOf(tg) === -1) tags.push(tg); });
+    tags = tags.slice(0, 12);
+    return {
+      title: title,
+      alts: alts,
+      concept: fill(angle.concept, topic),
+      hook: fill(pick(angle.hooks), topic),
+      flow: angle.flow.map(function (f) { return fill(f, topic); }),
+      format: format,
+      caption: caption,
+      tags: tags,
+      timeTip: plat.times
+    };
+  });
+}
+
+function ideaToText(idea, idx) {
+  var plat = PLATFORMS[state.platform];
+  var lines = [];
+  lines.push("IDE " + (idx + 1) + " — " + plat.name + " (" + idea.format.label + ", " + idea.format.dur + ")");
+  lines.push("Judul: " + idea.title);
+  idea.alts.forEach(function (a) { lines.push("Judul alternatif: " + a); });
+  lines.push("Konsep: " + idea.concept);
+  lines.push("Hook pembuka: " + idea.hook);
+  lines.push("Alur video:");
+  idea.flow.forEach(function (f, i) { lines.push("  " + (i + 1) + ". " + f); });
+  lines.push(idea.timeTip);
+  lines.push("Caption:");
+  lines.push(idea.caption);
+  lines.push(idea.tags.join(" "));
+  return lines.join("\n");
+}
+
+/* ================= Render ================= */
+var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function renderResults() {
+  var area = $("resultsArea");
+  area.innerHTML = "";
+  var plat = PLATFORMS[state.platform];
+  var grid = el("div", "cards");
+
+  state.results.forEach(function (idea, idx) {
+    var card = el("article", "card");
+
+    var top = el("div", "card-top");
+    var pTag = el("span", "tag plat " + plat.cls, plat.name);
+    top.appendChild(pTag);
+    top.appendChild(el("span", "tag", idea.format.label + " · " + idea.format.dur));
+    top.appendChild(el("span", "tag", "Ide " + (idx + 1)));
+    card.appendChild(top);
+
+    card.appendChild(el("h3", null, idea.title));
+
+    if (idea.alts.length) {
+      var altWrap = el("div");
+      altWrap.appendChild(el("p", "sec-label", "Judul alternatif"));
+      var ul = el("ul", "alt-titles");
+      idea.alts.forEach(function (a) { ul.appendChild(el("li", null, a)); });
+      altWrap.appendChild(ul);
+      card.appendChild(altWrap);
+    }
+
+    var conceptWrap = el("div");
+    conceptWrap.appendChild(el("p", "sec-label", "Konsep video"));
+    conceptWrap.appendChild(el("p", "body", idea.concept));
+    card.appendChild(conceptWrap);
+
+    var hookBox = el("div", "hook-box");
+    hookBox.appendChild(el("p", "sec-label", "Hook — 3 detik pertama"));
+    hookBox.appendChild(el("p", null, "\u201C" + idea.hook + "\u201D"));
+    card.appendChild(hookBox);
+
+    var flowWrap = el("div");
+    flowWrap.appendChild(el("p", "sec-label", "Alur video"));
+    var flow = el("ol", "flow");
+    idea.flow.forEach(function (f, i) {
+      var li = el("li");
+      li.appendChild(el("span", "n", String(i + 1)));
+      li.appendChild(el("span", null, f));
+      flow.appendChild(li);
+    });
+    flowWrap.appendChild(flow);
+    var timeP = el("p", "body", idea.timeTip);
+    timeP.style.marginTop = "9px";
+    timeP.style.fontWeight = "600";
+    flowWrap.appendChild(timeP);
+    card.appendChild(flowWrap);
+
+    var capWrap = el("div");
+    capWrap.appendChild(el("p", "sec-label", "Caption siap pakai"));
+    var capBox = el("div", "caption-box");
+    var capP = el("p", null, idea.caption);
+    capBox.appendChild(capP);
+    var tagsP = el("p", "tags-line", idea.tags.join(" "));
+    tagsP.style.marginTop = "8px";
+    capBox.appendChild(tagsP);
+    capWrap.appendChild(capBox);
+    card.appendChild(capWrap);
+
+    var actions = el("div", "card-actions");
+    var bCaption = el("button", "mini-btn main");
+    bCaption.type = "button";
+    bCaption.innerHTML = ICON_COPY + " Salin Caption";
+    bCaption.addEventListener("click", function () {
+      copyText(idea.caption + "\n\n" + idea.tags.join(" "), bCaption);
+    });
+    var bTitle = el("button", "mini-btn");
+    bTitle.type = "button";
+    bTitle.innerHTML = ICON_COPY + " Salin Judul";
+    bTitle.addEventListener("click", function () { copyText(idea.title, bTitle); });
+    var bAll = el("button", "mini-btn");
+    bAll.type = "button";
+    bAll.innerHTML = ICON_COPY + " Salin Semua";
+    bAll.addEventListener("click", function () { copyText(ideaToText(idea, idx), bAll); });
+    actions.appendChild(bCaption);
+    actions.appendChild(bTitle);
+    actions.appendChild(bAll);
+    card.appendChild(actions);
+
+    grid.appendChild(card);
+  });
+
+  area.appendChild(grid);
+}
+
+function renderSkeletons(n) {
+  var area = $("resultsArea");
+  area.innerHTML = "";
+  var note = el("p", "loading-note", "AI sedang meracik ide buat kamu…");
+  note.id = "loadingNote";
+  area.appendChild(note);
+  var grid = el("div", "cards");
+  for (var i = 0; i < n; i++) {
+    var sk = el("div", "skeleton");
+    sk.appendChild(el("div", "sk-line w40"));
+    sk.appendChild(el("div", "sk-line tall w90"));
+    sk.appendChild(el("div", "sk-line w70"));
+    sk.appendChild(el("div", "sk-line w90"));
+    sk.appendChild(el("div", "sk-line w40"));
+    grid.appendChild(sk);
+  }
+  area.appendChild(grid);
+  var phrases = ["AI sedang meracik ide buat kamu…", "Mencari judul yang paling menarik…", "Menyusun hook 3 detik pertama…", "Merangkai caption dan hashtag…"];
+  var pi = 0;
+  return setInterval(function () {
+    pi = (pi + 1) % phrases.length;
+    var nEl = $("loadingNote");
+    if (nEl) nEl.textContent = phrases[pi];
+  }, 450);
+}
+
+/* ================= Aksi utama ================= */
+function runGenerate() {
+  var topic = $("topicInput").value.trim().replace(/\s+/g, " ");
+  if (!topic) {
+    $("formError").classList.add("show");
+    $("topicInput").focus();
+    return;
+  }
+  $("formError").classList.remove("show");
+  state.topic = topic;
+  state.style = $("styleSelect").value;
+
+  var btn = $("generateBtn");
+  btn.disabled = true;
+  $("generateBtnText").textContent = "Sedang Membuat…";
+
+  var count = parseInt($("countSelect").value, 10);
+  var timer = renderSkeletons(Math.min(count, 4));
+  $("resultsHead").classList.remove("show");
+  $("resultsArea").scrollIntoView({ behavior: "smooth", block: "start" });
+
+  setTimeout(function () {
+    clearInterval(timer);
+    state.results = generateIdeas();
+    renderResults();
+    var plat = PLATFORMS[state.platform];
+    $("resultsTitle").textContent = "Ide " + plat.name + " tentang \u201C" + cap(state.topic) + "\u201D";
+    $("resultsSub").textContent = state.results.length + " ide lengkap dengan judul, hook, alur video, dan caption + hashtag. Salin yang kamu suka, atau acak ulang untuk ide segar lainnya.";
+    $("resultsHead").classList.add("show");
+    btn.disabled = false;
+    $("generateBtnText").textContent = "Buatkan Ide Konten";
+    $("resultsHead").scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 1150);
+}
+
+/* ================= Event wiring ================= */
+document.querySelectorAll(".platform-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    document.querySelectorAll(".platform-btn").forEach(function (b) { b.setAttribute("aria-pressed", "false"); });
+    btn.setAttribute("aria-pressed", "true");
+    state.platform = btn.getAttribute("data-platform");
+  });
+});
+
+var chipsWrap = $("topicChips");
+shuffle(TOPIC_IDEAS).slice(0, 6).forEach(function (t) {
+  var c = el("button", "chip", t);
+  c.type = "button";
+  c.addEventListener("click", function () {
+    $("topicInput").value = t;
+    $("formError").classList.remove("show");
+    $("topicInput").focus();
+  });
+  chipsWrap.appendChild(c);
+});
+
+$("diceBtn").addEventListener("click", function () {
+  $("topicInput").value = pick(TOPIC_IDEAS);
+  $("formError").classList.remove("show");
+});
+$("topicInput").addEventListener("keydown", function (e) { if (e.key === "Enter") runGenerate(); });
+$("topicInput").addEventListener("input", function () { $("formError").classList.remove("show"); });
+$("generateBtn").addEventListener("click", runGenerate);
+$("regenBtn").addEventListener("click", function () {
+  if (!state.topic) return;
+  state.style = $("styleSelect").value;
+  state.results = generateIdeas();
+  renderResults();
+  showToast("Ide baru sudah diacak — semoga ada yang cocok!");
+});
+$("copyAllBtn").addEventListener("click", function () {
+  if (!state.results.length) return;
+  var all = state.results.map(function (idea, i) { return ideaToText(idea, i); }).join("\n\n--------------------\n\n");
+  copyText("IDE KONTEN — " + PLATFORMS[state.platform].name + " — Topik: " + cap(state.topic) + "\n\n" + all, null);
+});
+$("downloadBtn").addEventListener("click", function () {
+  if (!state.results.length) return;
+  var all = state.results.map(function (idea, i) { return ideaToText(idea, i); }).join("\n\n--------------------\n\n");
+  var text = "IDE KONTEN — " + PLATFORMS[state.platform].name + " — Topik: " + cap(state.topic) + "\nDibuat dengan AI Content Idea Generator\n\n" + all;
+  var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = "ide-konten-" + state.topic.toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  showToast("File ide konten berhasil diunduh.");
+});
+
+/* Countdown deadline SLAY HACKS 2026 */
+(function () {
+  var deadline = new Date(2026, 11, 7, 23, 59, 59);
+  var now = new Date();
+  var days = Math.ceil((deadline - now) / 86400000);
+  var badge = $("countdownBadge");
+  if (days > 1) badge.textContent = "Deadline 7 Des 2026 — " + days + " hari lagi";
+  else if (days === 1) badge.textContent = "Deadline 7 Des 2026 — besok!";
+  else if (days === 0) badge.textContent = "Deadline SLAY HACKS hari ini — 7 Des 2026!";
+  else badge.textContent = "SLAY HACKS 2026 — pengumpulan ditutup 7 Des 2026";
+})();
+
+    </script>
+  </body>
+</html>
